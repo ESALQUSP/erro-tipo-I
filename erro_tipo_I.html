@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erro Tipo I</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 780px; margin: 24px auto; padding: 0 16px; color: #222; background: #fafafa; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; font-size: 0.95rem; }
+  th { background: #f0f0f0; }
+  .err { color: #c0392b; font-weight: bold; }
+  .ok { color: #2e7d32; font-weight: bold; }
+  .ctrl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  input[type=range] { flex: 1; min-width: 200px; }
+  button { background: #2c6fbb; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 0.95rem; }
+  button:hover { background: #1f5694; }
+  #grid { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; margin-top: 10px; }
+  .cell { aspect-ratio: 1; background: #9ec5ec; border-radius: 2px; }
+  .cell.e { background: #e74c3c; }
+  .legend span { display: inline-block; margin-right: 14px; font-size: 0.9rem; }
+  .sw { display: inline-block; width: 12px; height: 12px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  svg text { font-size: 12px; fill: #333; }
+  .small { font-size: 0.85rem; color: #555; }
+  .formula { text-align: center; font-size: 1.05rem; background: #f4f7fb; border-radius: 8px; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Erro Tipo I (falso positivo)</h1>
+<p class="small">Entenda o erro tipo I visualmente: rejeitar a hipótese nula <em>H₀</em> quando ela é verdadeira.</p>
+
+<div class="card">
+  <h2>1. Ideia central</h2>
+  <p>Testamos <em>H₀</em> (por exemplo, "o tratamento não tem efeito"). Mesmo quando <em>H₀</em> é verdadeira, a amostra pode, por puro acaso, produzir uma estatística de teste extrema. Se ela cair na <strong>região de rejeição</strong>, concluímos erroneamente que há efeito. Esse é o erro tipo I.</p>
+  <table>
+    <tr><th></th><th>H₀ verdadeira</th><th>H₀ falsa</th></tr>
+    <tr><th>Não rejeitar H₀</th><td class="ok">Decisão correta</td><td>Erro tipo II (β)</td></tr>
+    <tr><th>Rejeitar H₀</th><td class="err">Erro tipo I (α)</td><td>Decisão correta (poder)</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>2. A curva sob H₀ e a região de rejeição</h2>
+  <p class="small">Sob H₀, a estatística de teste (padronizada) segue N(0,1). Arraste o controle para mudar o nível de significância α.</p>
+  <div class="ctrl">
+    <label for="alpha">α =</label>
+    <input type="range" id="alpha" min="0.001" max="0.2" step="0.001" value="0.05">
+    <strong id="alphaVal">0.050</strong>
+  </div>
+  <svg id="plot" viewBox="0 0 700 330" width="100%"></svg>
+  <div class="legend">
+    <span><span class="sw" style="background:#e74c3c"></span>Área vermelha = α (erro tipo I)</span>
+    <span><span class="sw" style="background:#9ec5ec"></span>Área azul = 1 − α (não rejeitar)</span>
+  </div>
+  <div class="formula" id="formula" style="margin-top:12px"></div>
+</div>
+
+<div class="card">
+  <h2>3. Simulação: 1000 testes em que H₀ é verdadeira</h2>
+  <p class="small">Cada quadrado é um teste realizado em um mundo onde H₀ é verdadeira. Quadrados vermelhos são rejeições erradas (erro tipo I). Repetindo muitos testes, a proporção de vermelhos fica próxima de α.</p>
+  <div class="ctrl">
+    <button id="simBtn">Simular 1000 testes</button>
+    <button id="resetBtn" style="background:#7f8c8d">Zerar acumulado</button>
+  </div>
+  <div id="simResult" class="small"></div>
+  <div id="grid"></div>
+</div>
+
+<div class="card">
+  <h2>4. Mensagem principal</h2>
+  <p>Ao fixar α = 0,05, estamos dizendo: <em>"se H₀ for verdadeira, aceito errar em cerca de 5% das vezes, rejeitando-a por engano."</em> O erro tipo I é controlado pela escolha de α <strong>antes</strong> de olhar os dados. Reduzir α diminui o erro tipo I, mas aumenta o erro tipo II (β) e reduz o poder do teste.</p>
+</div>
+
+<div class="card">
+  <h2>Referências</h2>
+  <ul class="small">
+    <li>Neyman, J.; Pearson, E. S. (1933). On the problem of the most efficient tests of statistical hypotheses. <em>Philosophical Transactions of the Royal Society A</em>, 231, 289–337.</li>
+    <li>Casella, G.; Berger, R. L. (2002). <em>Statistical Inference</em> (2ª ed.). Duxbury. Capítulo 8 (testes de hipóteses).</li>
+    <li>Montgomery, D. C.; Runger, G. C. (2014). <em>Applied Statistics and Probability for Engineers</em> (6ª ed.). Wiley. Capítulo sobre testes de hipóteses.</li>
+    <li>Wasserman, L. (2004). <em>All of Statistics</em>. Springer. Capítulo 10 (testes de hipóteses).</li>
+  </ul>
+</div>
+
+<script>
+  const W = 700, H = 330, padL = 40, padR = 20, padT = 20, padB = 40;
+  const X = z => padL + (z + 4) / 8 * (W - padL - padR);
+  const Y = d => H - padB - d / 0.42 * (H - padT - padB);
+
+  function erf(x) {
+    const s = x < 0 ? -1 : 1; x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+  const phi = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  function qnorm(p) {
+    let lo = -10, hi = 10;
+    for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function randn() {
+    let u = 0; while (u === 0) u = Math.random();
+    const v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  const alphaInput = document.getElementById('alpha');
+  const svg = document.getElementById('plot');
+
+  function tailPath(a, b) {
+    let d = `M${X(a)},${Y(0)}`;
+    for (let z = a; z <= b + 1e-9; z += 0.02) d += ` L${X(z)},${Y(phi(z))}`;
+    d += ` L${X(b)},${Y(0)} Z`;
+    return `<path d="${d}" fill="rgba(231,76,60,0.65)"/>`;
+  }
+
+  function drawPlot() {
+    const alpha = +alphaInput.value;
+    const zc = qnorm(1 - alpha / 2);
+    document.getElementById('alphaVal').textContent = alpha.toFixed(3);
+    document.getElementById('formula').innerHTML =
+      `Região de rejeição: |Z| &gt; ${zc.toFixed(3)} &nbsp;|&nbsp; P(rejeitar H₀ | H₀ verdadeira) = <strong>${alpha.toFixed(3)}</strong>`;
+
+    let s = '';
+    // área azul (não rejeitar): curva inteira em azul claro, depois cobrimos as caudas
+    let blue = `M${X(-4)},${Y(0)}`;
+    for (let z = -4; z <= 4 + 1e-9; z += 0.02) blue += ` L${X(z)},${Y(phi(z))}`;
+    blue += ` L${X(4)},${Y(0)} Z`;
+    s += `<path d="${blue}" fill="rgba(158,197,236,0.55)"/>`;
+    s += tailPath(-4, -zc) + tailPath(zc, 4);
+
+    // curva
+    let curve = '';
+    for (let z = -4; z <= 4 + 1e-9; z += 0.02) curve += (curve ? ' L' : 'M') + `${X(z)},${Y(phi(z))}`;
+    s += `<path d="${curve}" fill="none" stroke="#2c3e50" stroke-width="2"/>`;
+
+    // eixo
+    s += `<line x1="${padL}" y1="${Y(0)}" x2="${W - padR}" y2="${Y(0)}" stroke="#666"/>`;
+    for (let t = -4; t <= 4; t++) {
+      s += `<line x1="${X(t)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(0) + 5}" stroke="#666"/>`;
+      s += `<text x="${X(t)}" y="${Y(0) + 18}" text-anchor="middle">${t}</text>`;
+    }
+    s += `<text x="${W - padR}" y="${H - 6}" text-anchor="end">Estatística de teste Z</text>`;
+
+    // linhas críticas
+    for (const z of [-zc, zc]) {
+      s += `<line x1="${X(z)}" y1="${Y(0)}" x2="${X(z)}" y2="${Y(phi(0)) - 10}" stroke="#c0392b" stroke-dasharray="4 3"/>`;
+      s += `<text x="${X(z)}" y="${Y(phi(0)) - 14}" text-anchor="middle" fill="#c0392b">${z > 0 ? '+' : '−'}${Math.abs(z).toFixed(2)}</text>`;
+    }
+
+    // rótulos das caudas
+    const pL = phi(-zc - 0.6), pR = phi(zc + 0.6);
+    s += `<text x="${X(-zc - 0.9)}" y="${Y(phi(-zc - 0.9)) - 6}" text-anchor="middle" fill="#c0392b">α/2</text>`;
+    s += `<text x="${X(zc + 0.9)}" y="${Y(phi(zc + 0.9)) - 6}" text-anchor="middle" fill="#c0392b">α/2</text>`;
+    s += `<text x="${X(0)}" y="${Y(0.2)}" text-anchor="middle" fill="#2c6fbb">1 − α</text>`;
+
+    svg.innerHTML = s;
+  }
+  alphaInput.addEventListener('input', drawPlot);
+  drawPlot();
+
+  // Simulação
+  const grid = document.getElementById('grid');
+  const N = 1000;
+  let totalTests = 0, totalErr = 0;
+  for (let i = 0; i < N; i++) {
+    const c = document.createElement('div');
+    c.className = 'cell';
+    grid.appendChild(c);
+  }
+
+  function simulate() {
+    const alpha = +alphaInput.value;
+    const zc = qnorm(1 - alpha / 2);
+    const cells = grid.children;
+    let errs = 0;
+    for (let i = 0; i < N; i++) {
+      const rej = Math.abs(randn()) > zc;
+      cells[i].className = 'cell' + (rej ? ' e' : '');
+      if (rej) errs++;
+    }
+    totalTests += N; totalErr += errs;
+    const pct = (100 * errs / N).toFixed(1);
+    const acumPct = (100 * totalErr / totalTests).toFixed(2);
+    document.getElementById('simResult').innerHTML =
+      `Nesta rodada: <span class="err">${errs}</span> rejeições erradas de ${N} (${pct}%). ` +
+      `Esperado: α × 1000 = ${(alpha * N).toFixed(0)}.<br>` +
+      `Acumulado: ${totalErr} de ${totalTests} testes (${acumPct}%), que deve se aproximar de α = ${alpha.toFixed(3)} ao longo de muitas repetições.`;
+  }
+  document.getElementById('simBtn').addEventListener('click', simulate);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    totalTests = 0; totalErr = 0;
+    for (const c of grid.children) c.className = 'cell';
+    document.getElementById('simResult').innerHTML = 'Acumulado zerado.';
+  });
+</script>
+</body>
+</html>
